@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Journey of Coffee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c120c;
+    --ink-soft:#2a1c12;
+    --parchment:#f4ead9;
+    --parchment-dim:#e7d9bf;
+    --terracotta:#b0613a;
+    --terracotta-dim:#8a4a2c;
+    --gold:#c9923f;
+    --brown:#5c3a21;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--ink);
+    color:var(--parchment);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+  }
+
+  ::selection{background:var(--terracotta);color:var(--parchment);}
+
+  h1,h2,h3{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    letter-spacing:-0.01em;
+  }
+
+  .eyebrow{
+    font-family:'Inter',sans-serif;
+    font-size:12px;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--gold);
+    font-weight:600;
+  }
+
+  /* ---------------- route line (signature element) ---------------- */
+  #route-line{
+    position:fixed;
+    left:28px;
+    top:0;
+    bottom:0;
+    width:2px;
+    z-index:50;
+    pointer-events:none;
+  }
+  #route-line .track{
+    position:absolute;
+    left:0; top:0;
+    width:2px; height:100%;
+    background:repeating-linear-gradient(
+      to bottom,
+      rgba(201,146,63,0.25) 0px,
+      rgba(201,146,63,0.25) 6px,
+      transparent 6px,
+      transparent 14px
+    );
+  }
+  #route-line .fill{
+    position:absolute;
+    left:0; top:0;
+    width:2px; height:0%;
+    background:var(--gold);
+    transition:height 0.1s linear;
+  }
+  #route-line .ship{
+    position:absolute;
+    left:-9px;
+    top:0%;
+    font-size:18px;
+    transform:translateY(-50%) rotate(90deg);
+    transition:top 0.1s linear;
+    filter:drop-shadow(0 0 4px rgba(0,0,0,0.5));
+  }
+  @media (max-width:720px){
+    #route-line{left:14px;}
+    #route-line .ship{left:-8px; font-size:14px;}
+  }
+
+  section{
+    position:relative;
+    padding:140px 10vw 140px calc(10vw + 30px);
+    max-width:1200px;
+    margin:0 auto;
+  }
+  @media (max-width:720px){
+    section{padding:90px 7vw 90px calc(7vw + 22px);}
+  }
+
+  /* ---------------- HERO ---------------- */
+  #hero{
+    height:100vh;
+    min-height:640px;
+    max-width:none;
+    margin:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:0 6vw;
+    position:relative;
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse at 50% 20%, rgba(176,97,58,0.25) 0%, transparent 55%),
+      linear-gradient(180deg, #140d08 0%, #1c120c 55%, #140d08 100%);
+  }
+
+  /* coffee bean field background, built from layered radial gradients */
+  .bean-field{
+    position:absolute;
+    inset:0;
+    opacity:0.5;
+    background-image:
+      radial-gradient(circle at 8% 15%, var(--brown) 0%, var(--brown) 4%, transparent 4.2%),
+      radial-gradient(circle at 22% 38%, var(--ink-soft) 0%, var(--ink-soft) 5%, transparent 5.2%),
+      radial-gradient(circle at 35% 12%, var(--brown) 0%, var(--brown) 3.5%, transparent 3.7%),
+      radial-gradient(circle at 48% 55%, var(--terracotta-dim) 0%, var(--terracotta-dim) 4%, transparent 4.2%),
+      radial-gradient(circle at 62% 22%, var(--brown) 0%, var(--brown) 4.5%, transparent 4.7%),
+      radial-gradient(circle at 75% 45%, var(--ink-soft) 0%, var(--ink-soft) 3.8%, transparent 4%),
+      radial-gradient(circle at 88% 18%, var(--brown) 0%, var(--brown) 4.2%, transparent 4.4%),
+      radial-gradient(circle at 15% 70%, var(--terracotta-dim) 0%, var(--terracotta-dim) 3.6%, transparent 3.8%),
+      radial-gradient(circle at 30% 85%, var(--brown) 0%, var(--brown) 4.4%, transparent 4.6%),
+      radial-gradient(circle at 50% 78%, var(--ink-soft) 0%, var(--ink-soft) 5%, transparent 5.2%),
+      radial-gradient(circle at 68% 88%, var(--brown) 0%, var(--brown) 3.8%, transparent 4%),
+      radial-gradient(circle at 82% 70%, var(--terracotta-dim) 0%, var(--terracotta-dim) 4.2%, transparent 4.4%),
+      radial-gradient(circle at 95% 92%, var(--brown) 0%, var(--brown) 3.6%, transparent 3.8%),
+      radial-gradient(circle at 5% 95%, var(--ink-soft) 0%, var(--ink-soft) 4%, transparent 4.2%);
+    background-size:340px 340px;
+    mask-image:radial-gradient(ellipse at 50% 45%, black 0%, black 35%, transparent 78%);
+    -webkit-mask-image:radial-gradient(ellipse at 50% 45%, black 0%, black 35%, transparent 78%);
+  }
+
+  .steam{
+    position:absolute;
+    bottom:0;
+    width:3px;
+    border-radius:3px;
+    background:linear-gradient(180deg, transparent, rgba(244,234,217,0.18), transparent);
+    animation:rise 7s ease-in infinite;
+    opacity:0;
+  }
+  @keyframes rise{
+    0%{opacity:0; transform:translateY(0) scaleX(1);}
+    15%{opacity:0.5;}
+    80%{opacity:0.15;}
+    100%{opacity:0; transform:translateY(-340px) scaleX(2.4);}
+  }
+
+  .hero-inner{position:relative; z-index:2;}
+
+  .hero-eyebrow{
+    font-size:12px;
+    letter-spacing:0.32em;
+    text-transform:uppercase;
+    color:var(--gold);
+    font-weight:600;
+    margin-bottom:28px;
+  }
+
+  #hero h1{
+    font-size:clamp(48px, 9vw, 108px);
+    font-weight:500;
+    line-height:0.98;
+    color:var(--parchment);
+  }
+  #hero h1 em{
+    font-style:italic;
+    font-weight:300;
+    color:var(--terracotta);
+    display:block;
+  }
+
+  .byline{
+    margin-top:36px;
+    font-size:15px;
+    letter-spacing:0.04em;
+    color:var(--parchment-dim);
+  }
+  .byline .name{
+    font-weight:600;
+    color:var(--parchment);
+  }
+  .byline .divider{
+    display:inline-block;
+    width:28px;
+    height:1px;
+    background:var(--gold);
+    margin:0 12px;
+    vertical-align:middle;
+  }
+
+  .scroll-cue{
+    position:absolute;
+    bottom:44px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:11px;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--parchment-dim);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+  }
+  .scroll-cue .line{
+    width:1px;
+    height:34px;
+    background:linear-gradient(180deg, var(--gold), transparent);
+    animation:cue 1.8s ease-in-out infinite;
+  }
+  @keyframes cue{
+    0%,100%{transform:scaleY(0.6); opacity:0.4;}
+    50%{transform:scaleY(1); opacity:1;}
+  }
+
+  /* ---------------- shared section chrome ---------------- */
+  .leg-number{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-weight:300;
+    font-size:15px;
+    color:var(--terracotta);
+    margin-bottom:14px;
+  }
+
+  .leg-title{
+    font-size:clamp(30px, 4.4vw, 50px);
+    color:var(--parchment);
+    margin-bottom:22px;
+    max-width:13ch;
+  }
+
+  .leg-body{
+    font-size:17px;
+    line-height:1.75;
+    color:var(--parchment-dim);
+    max-width:58ch;
+  }
+  .leg-body strong{
+    color:var(--parchment);
+    font-weight:600;
+  }
+
+  .tag-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:28px;
+  }
+  .tag{
+    border:1px solid rgba(201,146,63,0.4);
+    color:var(--gold);
+    font-size:12px;
+    letter-spacing:0.06em;
+    padding:6px 14px;
+    border-radius:100px;
+  }
+
+  .stat-strip{
+    display:flex;
+    gap:48px;
+    margin-top:40px;
+    flex-wrap:wrap;
+  }
+  .stat-strip .stat .num{
+    font-family:'Fraunces',serif;
+    font-size:36px;
+    color:var(--terracotta);
+  }
+  .stat-strip .stat .label{
+    font-size:12px;
+    color:var(--parchment-dim);
+    letter-spacing:0.04em;
+    margin-top:4px;
+  }
+
+  /* alternating layout: text + visual mark */
+  .leg{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:60px;
+    align-items:center;
+  }
+  .leg.reverse{direction:rtl;}
+  .leg.reverse > *{direction:ltr;}
+  @media (max-width:880px){
+    .leg{grid-template-columns:1fr; gap:36px;}
+    .leg.reverse{direction:ltr;}
+  }
+
+  .visual{
+    aspect-ratio:1/1;
+    border-radius:4px;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    border:1px solid rgba(201,146,63,0.18);
+  }
+  .visual svg{width:72%; height:72%;}
+
+  /* leg backgrounds keyed to ocean/route stage */
+  .v-origin{background:radial-gradient(circle at 50% 45%, #2a1c12, #1c120c);}
+  .v-arabia{background:radial-gradient(circle at 50% 45%, #36240f, #1c120c);}
+  .v-ocean{background:radial-gradient(circle at 50% 45%, #14201f, #10171a);}
+  .v-europe{background:radial-gradient(circle at 50% 45%, #261c2a, #1c120c);}
+  .v-americas{background:radial-gradient(circle at 50% 45%, #28200f, #1c120c);}
+  .v-today{background:radial-gradient(circle at 50% 45%, #2a1c12, #1c120c);}
+
+  /* ---------------- map / waves divider ---------------- */
+  .wave-divider{
+    height:90px;
+    max-width:none;
+    margin:0;
+    padding:0;
+    position:relative;
+    overflow:hidden;
+  }
+  .wave-divider svg{width:100%; height:100%; display:block;}
+
+  /* ---------------- footer ---------------- */
+  #closing{
+    text-align:center;
+    padding-top:120px;
+    padding-bottom:160px;
+  }
+  #closing h2{
+    font-size:clamp(28px,5vw,46px);
+    max-width:18ch;
+    margin:0 auto 18px;
+  }
+  #closing p{
+    color:var(--parchment-dim);
+    max-width:48ch;
+    margin:0 auto;
+    line-height:1.7;
+  }
+  #closing .sig{
+    margin-top:56px;
+    font-size:13px;
+    letter-spacing:0.1em;
+    color:var(--gold);
+    text-transform:uppercase;
+  }
+
+  /* reveal on scroll */
+  .reveal{
+    opacity:0;
+    transform:translateY(28px);
+    transition:opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.in{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    .reveal{opacity:1; transform:none; transition:none;}
+    .steam, .scroll-cue .line{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<div id="route-line">
+  <div class="track"></div>
+  <div class="fill" id="route-fill"></div>
+  <div class="ship" id="route-ship">&#9973;</div>
+</div>
+
+<!-- ===================== HERO ===================== -->
+<section id="hero">
+  <div class="bean-field"></div>
+  <div class="steam" style="left:46%; animation-delay:0s;"></div>
+  <div class="steam" style="left:50%; animation-delay:2.3s;"></div>
+  <div class="steam" style="left:54%; animation-delay:4.6s;"></div>
+
+  <div class="hero-inner">
+    <div class="hero-eyebrow">A voyage in beans, ships &amp; cups</div>
+    <h1>Journey<br><em>of coffee</em></h1>
+    <div class="byline">
+      <span class="name">by Sanskriti Singh</span>
+      <span class="divider"></span>
+      <span>9F</span>
+    </div>
+  </div>
+
+  <div class="scroll-cue"><div class="line"></div>scroll to set sail</div>
+</section>
+
+<!-- ===================== LEG 1: ORIGIN ===================== -->
+<section id="origin">
+
+  <div class="leg">
+    <div class="reveal">
+      <div class="leg-number">Leg one</div>
+      <h2 class="leg-title">The origin of coffee</h2>
+      <p class="leg-body">
+        The story begins around the 9th century in the forests of <strong>Kaffa, Ethiopia</strong>,
+        where wild coffee shrubs grew in the shade of taller trees. Legend credits a goatherd named
+        Kaldi, who noticed his goats dancing with energy after eating red coffee cherries.
+        Local monks dried and brewed the beans to stay alert through long nights of prayer —
+        the first cups of coffee the world ever knew.
+      </p>
+      <div class="tag-row">
+        <span class="tag">Coffea arabica</span>
+        <span class="tag">9th century</span>
+        <span class="tag">Kaffa forests</span>
+      </div>
+    </div>
+    <div class="visual v-origin reveal">
+<img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1200&q=80"
+     alt="Coffee cherries on plant"
+     style="width:100%;height:100%;object-fit:cover;">
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== WAVE ===================== -->
+<div class="wave-divider">
+  <svg viewBox="0 0 1200 90" preserveAspectRatio="none">
+    <path d="M0 50 Q150 20 300 50 T600 50 T900 50 T1200 50" stroke="#c9923f" stroke-opacity="0.35" stroke-width="1.5" fill="none"/>
+    <path d="M0 65 Q150 35 300 65 T600 65 T900 65 T1200 65" stroke="#c9923f" stroke-opacity="0.18" stroke-width="1.5" fill="none"/>
+  </svg>
+</div>
+
+<!-- ===================== LEG 2: TRADE ===================== -->
+<section id="arabia">
+  <div class="leg reverse">
+    <div class="reveal">
+      <div class="leg-number">Leg two</div>
+      <h2 class="leg-title">How and when coffee crossed oceans</h2>
+      <p class="leg-body">
+        By the 15th century, traders carried coffee across the <strong>Red Sea to Yemen</strong>,
+        where it was first deliberately cultivated and roasted. The port city of
+        <strong>Mocha</strong> became the world's first great coffee export hub, giving its
+        name to the drink we still order today. From Yemen's terraced hillsides, coffee
+        spread into the great cities of the Ottoman Empire — Mecca, Cairo, Damascus, Istanbul —
+        where the first coffeehouses, <em style="font-family:'Fraunces',serif;">qahveh khaneh</em>,
+        opened their doors.
+      </p>
+      <div class="tag-row">
+        <span class="tag">Port of Mocha</span>
+        <span class="tag">15th century</span>
+        <span class="tag">First coffeehouses</span>
+      </div>
+    </div>
+    <div class="visual v-arabia reveal">
+     <img src="https://images.unsplash.com/photo-1511920170033-f8396924c348?w=1200&q=80"
+     alt="Coffee trade and roasting"
+     style="width:100%;height:100%;object-fit:cover;">
+    </div>
+  </div>
+</section>
+
+<div class="wave-divider">
+  <svg viewBox="0 0 1200 90" preserveAspectRatio="none">
+    <path d="M0 40 Q150 70 300 40 T600 40 T900 40 T1200 40" stroke="#c9923f" stroke-opacity="0.3" stroke-width="1.5" fill="none"/>
+    <path d="M0 60 Q150 30 300 60 T600 60 T900 60 T1200 60" stroke="#c9923f" stroke-opacity="0.16" stroke-width="1.5" fill="none"/>
+  </svg>
+</div>
+
+<!-- ===================== LEG 3: INDIA ===================== -->
+<section id="ocean">
+  <div class="leg">
+    <div class="reveal">
+      <div class="leg-number">Leg three</div>
+      <h2 class="leg-title"></h2>
+      <p class="leg-body">
+        Coffee arrived in India around the 17th century. According to popular accounts, an Indian pilgrim named Baba Budan brought coffee beans from Yemen to India around 1670 and planted them in the hills of Chikkamagaluru (in present-day Karnataka). Coffee cultivation later spread to other parts of southern India and became an important crop. 
+
+origin of coffee in india: Chikkamagaluru, Karnataka, Around 1670 (17th century)
+      <div class="stat-strip">
+        <div class="stat"><div class="num">1600s</div><div class="label">Chikkamagaluru</div></div>
+        <div class="stat"><div class="num">1615</div><div class="label">17th century</div></div>
+      </div>
+    </div>
+    <div class="visual v-ocean reveal">
+     <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=1200&q=80"
+     alt="Coffee plantation"
+     style="width:100%;height:100%;object-fit:cover;">
+    </div>
+  </div>
+</section>
+
+<div class="wave-divider">
+  <svg viewBox="0 0 1200 90" preserveAspectRatio="none">
+    <path d="M0 50 Q150 20 300 50 T600 50 T900 50 T1200 50" stroke="#c9923f" stroke-opacity="0.35" stroke-width="1.5" fill="none"/>
+    <path d="M0 65 Q150 35 300 65 T600 65 T900 65 T1200 65" stroke="#c9923f" stroke-opacity="0.18" stroke-width="1.5" fill="none"/>
+  </svg>
+</div>
+
+<!-- ===================== LEG 4:CULTURAL IMPACT ===================== -->
+<section id="europe">
+  <div class="leg reverse">
+    <div class="reveal">
+      <div class="leg-number">Leg four</div>
+      <h2 class="leg-title">How it was received and integrated into society</h2>
+      <p class="leg-body">
+        Coffee was warmly accepted in India and gradually became a part of daily life, especially in South India. It led to the growth of coffee plantations, creating jobs and contributing to the economy. Over time, coffee became a popular beverage enjoyed at home, in cafés, and during social gatherings. Today, filter coffee is an important part of South Indian culture and cuisine.
+      <div class="tag-row">
+        <span class="tag">Penny universities</span>
+        <span class="tag">Lloyd's coffeehouse</span>
+        <span class="tag">1650s–1700s</span>
+      </div>
+    </div>
+    <div class="visual v-europe reveal">
+      <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=1200&q=80"
+     alt="Coffee served in cafe"
+     style="width:100%;height:100%;object-fit:cover;">
+    </div>
+  </div>
+</section>
+
+<div class="wave-divider">
+  <svg viewBox="0 0 1200 90" preserveAspectRatio="none">
+    <path d="M0 40 Q150 70 300 40 T600 40 T900 40 T1200 40" stroke="#c9923f" stroke-opacity="0.3" stroke-width="1.5" fill="none"/>
+    <path d="M0 60 Q150 30 300 60 T600 60 T900 60 T1200 60" stroke="#c9923f" stroke-opacity="0.16" stroke-width="1.5" fill="none"/>
+  </svg>
+</div>
+
+
+<!-- ===================== LEG 6: TODAY ===================== -->
+<section id="today">
+  <div class="leg reverse">
+    <div class="reveal">
+      <div class="leg-number">Leg six</div>
+      <h2 class="leg-title">A cup that still crosses oceans daily</h2>
+      <p class="leg-body">
+        Today coffee is grown along the <strong>Bean Belt</strong> — the tropical band
+        circling the globe between the Tropics of Cancer and Capricorn — and travels by
+        cargo ship from farms in Brazil, Vietnam, Ethiopia and Colombia to roasteries
+        and cafés on every continent. It's the second most-traded commodity in the
+        world after oil, linking millions of farmers to the morning routines of
+        billions of people, one ocean crossing at a time.
+      </p>
+      <div class="stat-strip">
+        <div class="stat"><div class="num">70+</div><div class="label">Countries growing coffee</div></div>
+        <div class="stat"><div class="num">2bn+</div><div class="label">Cups drunk every day</div></div>
+      </div>
+    </div>
+    <div class="visual v-today reveal">
+      <img src="https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=1200&q=80"
+     alt="Coffee beans and global trade"
+     style="width:100%;height:100%;object-fit:cover;">   </div> 
+  </div>
+</section>
+
+<!-- ===================== CLOSING ===================== -->
+<section id="closing">
+  <div class="reveal">
+    <div class="eyebrow" style="margin-bottom:18px;">Journey's end, for now</div>
+    <h2>From a goatherd's hillside to your hands</h2>
+    <p>
+      Twelve centuries, four continents and countless ships later, coffee's voyage
+      across oceans continues with every cup poured today.
+    </p>
+    <div class="sig">Sanskriti Singh &middot; Class 9F</div>
+  </div>
+</section>
+
+<script>
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+
+  // route line progress + ship position
+  const fill = document.getElementById('route-fill');
+  const ship = document.getElementById('route-ship');
+
+  function updateRoute() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+    fill.style.height = pct + '%';
+    ship.style.top = pct + '%';
+  }
+  window.addEventListener('scroll', updateRoute, { passive: true });
+  window.addEventListener('resize', updateRoute);
+  updateRoute();
+</script>
+
+</body>
+</html>
